@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quest Tracker API Tester</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #2c3e50; }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover { background: #0056b3; }
+        .response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status-ok { border-left: 4px solid #28a745; }
+        .status-error { border-left: 4px solid #dc3545; }
+        .step-label {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #495057;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quest Tracker API Tester</h1>
+        <p>Use these buttons to test your API as you build it. Endpoints will show errors until you implement them!</p>
+    </div>
+
+    <div class="container">
+        <h3>Server <span class="step-label">Works from start</span></h3>
+        <button onclick="test('/')">Test Root /</button>
+
+        <h3>Quest Endpoints <span class="step-label">After Step 1 + 2</span></h3>
+        <button onclick="test('/api/quests')">GET /api/quests</button>
+        <button onclick="test('/api/quests/1')">GET /api/quests/1</button>
+        <button onclick="test('/api/quests/999')">GET /api/quests/999 (404)</button>
+
+        <h3>Player Endpoints <span class="step-label">After Step 1 + 2</span></h3>
+        <button onclick="test('/api/players/alex')">GET /api/players/alex</button>
+        <button onclick="test('/api/players')">GET /api/players</button>
+
+        <h3>Category Endpoints <span class="step-label">After Step 1 + 2</span></h3>
+        <button onclick="test('/api/categories')">GET /api/categories</button>
+
+        <h3>Quest Completion <span class="step-label">After Step 2</span></h3>
+        <button onclick="testPost('/api/quests/1/complete')">POST Complete Quest 1</button>
+        <button onclick="testPost('/api/quests/3/complete')">POST Complete Quest 3 (already done)</button>
+
+        <h3>API Docs <span class="step-label">After Step 1</span></h3>
+        <button onclick="test('/api/docs')">GET /api/docs</button>
+    </div>
+
+    <div class="container">
+        <h2>Response</h2>
+        <div id="response" class="response">Click a button to test your API...
+
+Tip: Start with "Test Root /" - it should work right away.
+Other endpoints will return errors until you build them!</div>
+    </div>
+
+    <script>
+        const baseUrl = window.location.origin;
+
+        async function test(path) {
+            try {
+                const response = await fetch(baseUrl + path, {
+                    headers: { 'x-api-key': 'camp2024' }
+                });
+                const data = await response.json();
+                showResponse(response.status, path, data);
+            } catch (error) {
+                showError(path, error.message);
+            }
+        }
+
+        async function testPost(path) {
+            try {
+                const response = await fetch(baseUrl + path, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'x-api-key': 'camp2024'
+                    }
+                });
+                const data = await response.json();
+                showResponse(response.status, 'POST ' + path, data);
+            } catch (error) {
+                showError('POST ' + path, error.message);
+            }
+        }
+
+        function showResponse(status, path, data) {
+            const el = document.getElementById('response');
+            const ok = status >= 200 && status < 400;
+            el.className = 'response ' + (ok ? 'status-ok' : 'status-error');
+            el.textContent = `Status: ${status}  ${ok ? 'SUCCESS' : 'ERROR'}\nEndpoint: ${path}\n\n${JSON.stringify(data, null, 2)}`;
+        }
+
+        function showError(path, message) {
+            const el = document.getElementById('response');
+            el.className = 'response status-error';
+            el.textContent = `NETWORK ERROR\nEndpoint: ${path}\n\nError: ${message}\n\nMake sure your server is running: npm start`;
+        }
+    </script>
+</body>
+</html>
